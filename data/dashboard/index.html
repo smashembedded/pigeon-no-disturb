@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#05070b">
+  <meta name="description" content="Local monitoring dashboard preview for the Pigeon No Disturb ESP32 prototype.">
+  <title>Pigeon No Disturb | Smash Embedded</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Smash Embedded, Pigeon No Disturb dashboard">
+        <span class="logo-placeholder" aria-label="Original Smash Embedded logo asset needed">LOGO<br>ASSET</span>
+        <span class="brand-copy">
+          <span class="brand-name">SMASH<span> EMBEDDED</span></span>
+          <span class="brand-caption">FIELD SYSTEMS / 01</span>
+        </span>
+      </a>
+      <div class="device-heading">
+        <span class="eyebrow">TERRACE MONITORING UNIT</span>
+        <div class="device-title-row">
+          <img class="device-emblem" src="pigeon-emblem.svg" alt="" width="30" height="30">
+          <h1>PIGEON <span>NO DISTURB</span></h1>
+        </div>
+      </div>
+      <div class="connection-block">
+        <div class="connection-status"><span class="status-lamp" id="online-lamp"></span><span id="connection-label">ONLINE</span></div>
+        <div class="uptime-line"><span>UPTIME</span><strong id="uptime">00:00:00</strong></div>
+      </div>
+    </header>
+
+    <main id="top" class="dashboard">
+      <div class="page-intro">
+        <div>
+          <span class="eyebrow">LIVE DEVICE TELEMETRY <i class="live-dot"></i></span>
+          <p>Monitoring node <strong>PND-ESP32-01</strong><span class="intro-divider">/</span> <span id="source-mode">Local simulation</span></p>
+        </div>
+        <span class="simulation-tag"><span></span> <span id="mode-label">SIMULATION MODE</span></span>
+      </div>
+
+      <section class="hero-grid" aria-label="Current device state">
+        <article class="panel state-panel" id="state-panel">
+          <div class="panel-topline">
+            <span class="panel-index">01 / DETECTION</span>
+            <span class="state-chip"><span class="state-chip-dot"></span><span id="state-chip-label">CLEAR</span></span>
+          </div>
+          <div class="state-content">
+            <div class="state-copy">
+              <span class="eyebrow">PRESENCE STATE</span>
+              <div class="state-value" id="detection-state">CLEAR</div>
+              <p class="state-description" id="state-description">Monitoring range is clear. Sensor scan active.</p>
+            </div>
+            <div class="state-visual" aria-hidden="true">
+              <div class="radar radar-outer"></div><div class="radar radar-mid"></div><div class="radar radar-inner"></div>
+              <span class="radar-sweep"></span><span class="radar-center"></span>
+              <span class="radar-target target-one"></span><span class="radar-target target-two"></span>
+            </div>
+          </div>
+          <div class="confirmation-track">
+            <span class="track-label">CONFIRMATION</span>
+            <div class="track-bars" aria-label="Three consecutive readings required"><i id="confirm-1"></i><i id="confirm-2"></i><i id="confirm-3"></i></div>
+            <span class="track-count" id="confirmation-count">0 / 3</span>
+          </div>
+        </article>
+
+        <article class="panel distance-panel">
+          <div class="panel-topline"><span class="panel-index">02 / RANGE</span><span class="unit-label">HC-SR04 / ULTRASONIC</span></div>
+          <div class="distance-reading"><span id="distance-value">--.-</span><small>cm</small></div>
+          <div class="distance-meter" aria-label="Current distance relative to detection threshold">
+            <div class="meter-track"><span class="meter-fill" id="meter-fill"></span><i class="threshold-marker"></i></div>
+            <div class="meter-labels"><span>NEAR</span><span>THRESHOLD <b id="meter-threshold">30 cm</b></span><span>FAR</span></div>
+          </div>
+          <div class="distance-foot"><span>DETECTION THRESHOLD</span><strong><span id="threshold-value">30.0</span> <small>cm</small></strong></div>
+        </article>
+      </section>
+
+      <section class="metric-grid" aria-label="Device metrics">
+        <article class="metric-panel">
+          <div class="metric-heading"><span class="metric-mark blue"></span><span>BUZZER OUTPUT</span><span class="metric-code">OUT_01</span></div>
+          <div class="metric-reading"><strong id="buzzer-state">IDLE</strong><span class="output-indicator" id="buzzer-indicator"></span></div>
+          <p id="buzzer-detail">Acoustic deterrent ready</p>
+        </article>
+        <article class="metric-panel">
+          <div class="metric-heading"><span class="metric-mark cyan"></span><span>CONFIRMED EVENTS</span><span class="metric-code">CNT_01</span></div>
+          <div class="metric-reading"><strong id="detection-total">00</strong><span class="metric-unit">TOTAL</span></div>
+          <p>Presence confirmations since boot</p>
+        </article>
+        <article class="metric-panel">
+          <div class="metric-heading"><span class="metric-mark cyan"></span><span>WI-FI SIGNAL</span><span class="metric-code">NET_01</span></div>
+          <div class="metric-reading"><strong id="wifi-rssi">-52</strong><span class="metric-unit">dBm</span></div>
+          <div class="signal-bars" id="signal-bars" aria-label="Wi-Fi signal strength"><i></i><i></i><i></i><i></i><i></i></div>
+        </article>
+        <article class="metric-panel event-times">
+          <div class="metric-heading"><span class="metric-mark blue"></span><span>RECENT ACTIVITY</span><span class="metric-code">LOG_01</span></div>
+          <div class="event-time-row"><span>LAST DETECTION</span><strong id="last-detection">—</strong></div>
+          <div class="event-time-row"><span>LAST DEPARTURE</span><strong id="last-departure">—</strong></div>
+        </article>
+      </section>
+
+      <section class="lower-grid">
+        <article class="panel chart-panel">
+          <div class="section-heading">
+            <div><span class="panel-index">03 / SENSOR HISTORY</span><h2>Distance <span>over time</span></h2></div>
+            <div class="chart-legend"><span class="legend-line"></span>DISTANCE <span class="legend-threshold"></span>30 CM LIMIT</div>
+          </div>
+          <div class="chart-wrap">
+            <svg class="distance-chart" viewBox="0 0 900 260" role="img" aria-label="Live chart of simulated distance measurements with a 30 centimeter detection threshold" preserveAspectRatio="none">
+              <g class="chart-grid">
+                <line x1="52" y1="25" x2="880" y2="25"></line><line x1="52" y1="75" x2="880" y2="75"></line>
+                <line x1="52" y1="125" x2="880" y2="125"></line><line x1="52" y1="175" x2="880" y2="175"></line>
+                <line x1="52" y1="225" x2="880" y2="225"></line>
+              </g>
+              <g class="chart-y-labels"><text x="8" y="29">120</text><text x="16" y="79">90</text><text x="16" y="129">60</text><text x="16" y="179">30</text><text x="22" y="229">0</text></g>
+              <line class="threshold-line" x1="52" y1="175" x2="880" y2="175"></line>
+              <text class="threshold-text" x="868" y="168" text-anchor="end">30 cm</text>
+              <path id="chart-area" class="chart-area" d=""></path><polyline id="chart-line" class="chart-line" points=""></polyline>
+              <circle id="chart-current-dot" class="chart-current-dot" cx="880" cy="175" r="4"></circle>
+              <g class="chart-x-labels"><text x="52" y="250">−60s</text><text x="328" y="250">−40s</text><text x="604" y="250">−20s</text><text x="880" y="250" text-anchor="end">NOW</text></g>
+            </svg>
+          </div>
+          <div class="chart-footer"><span><i class="live-dot"></i> LIVE SAMPLE</span><span>1 SAMPLE / SECOND</span><strong id="chart-current">--.- cm</strong></div>
+        </article>
+
+        <article class="panel events-panel">
+          <div class="section-heading events-heading">
+            <div><span class="panel-index">04 / EVENT STREAM</span><h2>Recent <span>events</span></h2></div>
+            <span class="event-count" id="event-count">00 LOGGED</span>
+          </div>
+          <div class="events-list" id="events-list" aria-live="polite" aria-label="Recent simulated device events">
+            <div class="empty-events">Waiting for first sensor event<span>SIMULATION STARTING</span></div>
+          </div>
+          <div class="events-footer"><span>LOCAL EVENT BUFFER</span><span>NEWEST FIRST <b>↓</b></span></div>
+        </article>
+      </section>
+      <footer class="footer"><span>SMASH EMBEDDED <b> / </b> PIGEON NO DISTURB</span><span id="footer-mode">LOCAL PREVIEW <i></i> SIMULATION ACTIVE</span></footer>
+    </main>
+  </div>
+</body>
+</html>

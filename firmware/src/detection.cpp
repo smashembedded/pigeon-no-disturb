@@ -4,14 +4,7 @@
 
 namespace
 {
-enum class State
-{
-    CLEAR,
-    CONFIRMING,
-    PRESENT
-};
-
-State state = State::CLEAR;
+Detection::State state = Detection::State::CLEAR;
 uint8_t confirmationSamples = 0;
 unsigned long presenceStartTime = 0;
 
@@ -97,5 +90,15 @@ Event update(float distanceCm)
     }
 
     return event;
+}
+
+State getState()
+{
+    return state;
+}
+
+uint8_t getConfirmationSamples()
+{
+    return confirmationSamples;
 }
 }

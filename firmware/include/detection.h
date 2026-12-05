@@ -4,6 +4,13 @@
 
 namespace Detection
 {
+enum class State
+{
+    CLEAR,
+    CONFIRMING,
+    PRESENT
+};
+
 enum class Event
 {
     NONE,
@@ -16,4 +23,6 @@ constexpr uint8_t CONFIRMATION_SAMPLES = 3;
 
 void begin();
 Event update(float distanceCm);
+State getState();
+uint8_t getConfirmationSamples();
 }
