@@ -1,0 +1,6 @@
+camera:
+  resolution:
+    width: 640
+    height: 480
+  format: RGB888
+  capture_directory: data/captures
