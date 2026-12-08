@@ -14,7 +14,7 @@ The initial prototype is based on:
 - HC-SR04 ultrasonic distance sensor
 - Buzzer-based deterrent
 - Battery-powered operation (planned)
-- Local Wi-Fi dashboard (planned)
+- Local Wi-Fi dashboard hosted on the ESP32
 
 The project focuses not only on detecting pigeons, but also on evaluating whether the deterrent produces a measurable change in their behaviour.
 
@@ -207,6 +207,20 @@ The current detection threshold is 30 cm.
 
 The buzzer deterrent is triggered by a confirmed presence in the current prototype integration.
 
+### Local dashboard
+
+The ESP32 serves the dashboard and its JSON API over the local Wi-Fi network. No cloud service is used.
+
+1. Copy firmware/include/wifi_config.example.h to firmware/include/wifi_config.h.
+2. Set PND_WIFI_SSID and PND_WIFI_PASSWORD in the local copy. The local file is ignored by Git; do not commit it.
+3. Build and upload the firmware with pio run and pio run -t upload.
+4. Upload the dashboard files to LittleFS with pio run -t uploadfs.
+5. Open the serial monitor, note the device IP address, and visit http://<device-ip>/ from a device on the same network.
+
+The dashboard uses live telemetry when served from the ESP32. Append ?mode=sim to force simulated readings. Opening index.html directly or from a local server on localhost also selects simulation mode.
+
+If Wi-Fi credentials are not configured or the network is unavailable, the sensor and buzzer firmware continue to operate; the dashboard is unavailable until the ESP32 reconnects.
+
 ## Detection Model
 
 The current firmware converts filtered ultrasonic measurements into detection events using a state machine:
@@ -315,8 +329,13 @@ Under development:
 - Configurable deterrent duration and cooldown.
 - Outdoor enclosure.
 - Battery-powered operation.
-- Local Wi-Fi dashboard.
 - Behavioural experiments and field testing.
+
+Implemented:
+
+- Local Wi-Fi dashboard served from LittleFS.
+- Read-only /api/status and bounded /api/events JSON endpoints.
+- Simulated dashboard mode for local preview.
 
 ## Repository Structure
 
@@ -325,13 +344,22 @@ pigeon-no-disturb/
 ├── firmware/
 │   ├── include/
 │   │   ├── buzzer.h
+│   │   ├── dashboard.h
 │   │   ├── detection.h
-│   │   └── ultrasonic.h
+│   │   ├── ultrasonic.h
+│   │   └── wifi_config.example.h
 │   └── src/
 │       ├── buzzer.cpp
+│       ├── dashboard.cpp
 │       ├── detection.cpp
 │       ├── main.cpp
 │       └── ultrasonic.cpp
+├── data/
+│   └── dashboard/
+│       ├── app.js
+│       ├── index.html
+│       ├── pigeon-emblem.svg
+│       └── style.css
 ├── .gitignore
 ├── LICENSE
 ├── platformio.ini
